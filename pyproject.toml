@@ -3,7 +3,7 @@ name = "calorie-diary"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.14"
 dependencies = [
     "gdown>=6.5.1",
     "imagehash>=4.3.2",
@@ -15,6 +15,11 @@ dependencies = [
     "pillow>=13.0.0",
     "rarfile>=4.5",
     "requests>=2.34.2",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
+    "torch>=2.14.1",
+    "torchvision>=0.29.1",
+    "tqdm>=4.70.1",
 ]
 
 [dependency-groups]
@@ -51,3 +56,12 @@ select = [
 
 [tool.mypy]
 strict = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true

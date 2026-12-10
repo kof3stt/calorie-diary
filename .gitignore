@@ -26,3 +26,22 @@ htmlcov/
 
 # Dataset
 dataset/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# ML artifacts
+artifacts/
+checkpoints/
+runs/
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Environment variables
+.env
+.env.*
+!.env.example
