@@ -5,30 +5,47 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "gdown>=6.5.1",
-    "imagehash>=4.3.2",
-    "ipykernel>=7.4.0",
-    "matplotlib>=3.11.2",
     "numpy>=2.5.4",
-    "openai>=3.51.0",
-    "pandas>=3.1.1",
     "pillow>=13.0.0",
-    "rarfile>=4.5",
-    "requests>=2.34.2",
-    "scikit-learn>=1.9.1",
-    "seaborn>=0.13.2",
-    "torch>=2.14.1",
-    "torchvision>=0.29.1",
-    "tqdm>=4.70.1",
 ]
 
 [dependency-groups]
+inference = [
+    "fastapi>=0.115,<1",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2,<3",
+    "python-multipart>=0.0.20",
+    "uvicorn>=0.34,<1",
+]
+train = [
+    "ipykernel>=7.4.0",
+    "ipython",
+    "joblib",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.1",
+    "scikit-image",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
+    "tqdm>=4.70.1",
+]
+data = [
+    "gdown>=6.5.1",
+    "imagehash>=4.3.2",
+    "openai>=3.51.0",
+    "rarfile>=4.5",
+    "requests>=2.34.2",
+]
 dev = [
+    "httpx2>=2,<3",
     "mypy>=1.13",
     "pre-commit>=4.0",
     "pytest>=8.0",
     "ruff>=0.8",
 ]
+
+cpu = ["torch==2.14.1", "torchvision==0.29.1"]
+cu126 = ["torch==2.14.1", "torchvision==0.29.1"]
+cu130 = ["torch==2.14.1", "torchvision==0.29.1"]
 
 [project.scripts]
 calorie-diary = "calorie_diary:main"
@@ -57,11 +74,35 @@ select = [
 [tool.mypy]
 strict = true
 
+[tool.uv]
+default-groups = ["dev", "inference", "cpu"]
+conflicts = [
+    [{ group = "cpu" }, { group = "cu126" }, { group = "cu130" }],
+]
+
 [tool.uv.sources]
-torch = { index = "pytorch-cu126" }
-torchvision = { index = "pytorch-cu126" }
+torch = [
+    { group = "cpu", index = "pytorch-cpu", marker = "sys_platform != 'darwin'" },
+    { group = "cu126", index = "pytorch-cu126" },
+    { group = "cu130", index = "pytorch-cu130" },
+]
+torchvision = [
+    { group = "cpu", index = "pytorch-cpu", marker = "sys_platform != 'darwin'" },
+    { group = "cu126", index = "pytorch-cu126" },
+    { group = "cu130", index = "pytorch-cu130" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [[tool.uv.index]]
 name = "pytorch-cu126"
 url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
 explicit = true
