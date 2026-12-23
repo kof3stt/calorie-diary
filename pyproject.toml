@@ -1,7 +1,7 @@
 [project]
 name = "calorie-diary"
 version = "0.1.0"
-description = "Add your description here"
+description = "Food image classification and calorie tracking service"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -46,9 +46,6 @@ dev = [
 cpu = ["torch==2.14.1", "torchvision==0.29.1"]
 cu126 = ["torch==2.14.1", "torchvision==0.29.1"]
 cu130 = ["torch==2.14.1", "torchvision==0.29.1"]
-
-[project.scripts]
-calorie-diary = "calorie_diary:main"
 
 [build-system]
 requires = ["uv_build>=0.9.7,<0.10.0"]
