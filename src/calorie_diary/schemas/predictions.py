@@ -15,7 +15,7 @@ class ScoredClass(BaseModel):
     """Represent one class scored by the image classifier.
 
     Attributes:
-        name: Class label from the model checkpoint.
+        name: Class label from the ordered list of model outputs.
         score: Softmax score computed across all classes.
     """
 
@@ -66,7 +66,7 @@ class PredictionResponse(BaseModel):
     Attributes:
         prediction_id: Identifier of the saved prediction.
         model_name: Name of the classifier used for inference.
-        model_version: Version of the model weights, if known.
+        model_version: Weight version saved with the prediction, if known.
         candidates: Ranked candidates ordered by descending score.
     """
 
@@ -78,12 +78,12 @@ class PredictionResponse(BaseModel):
     model_name: str = Field(
         min_length=1,
         description="Название модели",
-        examples=["CNN", "ResNet-18", "MobileNet-v3-Large", "MobileNet-v3-Small"],
+        examples=["CNN", "ResNet-18", "MobileNet-v3-Large"],
     )
     model_version: str | None = Field(
         min_length=1,
-        description="Версия загруженных весов модели, если она известна",
-        examples=[None, "1.0.0", "1.1.0"],
+        description="Версия весов на момент прогноза. У новых записей — null",
+        examples=[None],
     )
     candidates: list[PredictionCandidate] = Field(
         min_length=TOP_K,
