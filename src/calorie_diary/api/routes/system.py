@@ -1,34 +1,28 @@
-"""Define HTTP endpoints for service information and system status.
+"""Expose the classifier state without running inference or querying storage."""
 
-Attributes:
-    router: Router for system endpoints.
-"""
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from calorie_diary.core.config import settings
+from calorie_diary.api.dependencies import ModelStateView, get_model_state
 from calorie_diary.schemas.system import InfoResponse
 
-router: APIRouter = APIRouter(tags=["System"])
+router = APIRouter(tags=["System"])
 
 
 @router.get(
     "/info",
     summary="Информация о сервисе и модели",
-    description=(
-        "Возвращает назначение сервиса, параметры модели и её готовность к работе"
-    ),
+    description="Возвращает параметры и готовность классификатора",
 )
-def get_info() -> InfoResponse:
-    """Return information about the service and its classifier.
-
-    Returns:
-        Service description, model metadata, and inference readiness.
-    """
+def get_info(
+    state: Annotated[ModelStateView, Depends(get_model_state)],
+) -> InfoResponse:
+    """Report the configured model even when it failed to load."""
     return InfoResponse(
         description="Распознавание продукта по фото и расчёт КБЖУ по массе порции",
-        model_name=settings.model_name,
-        num_classes=123,
+        model_name=state.model_name,
+        num_classes=state.num_classes,
         model_version=None,
-        inference_ready=False,
+        inference_ready=state.inference_ready,
     )
