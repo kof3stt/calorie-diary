@@ -1,0 +1,128 @@
+{
+  "model_name": "MobileNet-v3-Large",
+  "architecture": "mobilenet_v3_large",
+  "weights_sha256": "2328214f2ddb4b290e259fbeea38f243443a55d58a2040028ef09a0642039728",
+  "classes_sha256": "1db054e0a39a0e7f1a6e76af462aa717ca04d935fbf79067f81b85a7eff2d3c5",
+  "num_classes": 123,
+  "parameters": 4359595,
+  "preprocess": {
+    "weights": "IMAGENET1K_V1",
+    "exif_transpose": true,
+    "background": "white",
+    "mode": "RGB",
+    "interpolation": "bilinear",
+    "resize_short_edge": 256,
+    "center_crop": 224,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "split": {
+    "val": {
+      "count": 3647,
+      "manifest_sha256": "280a6c44a87aa614488bd3f2d6a2e92f156fbe188cd0b453f2100285a4895b25",
+      "original_manifest_sha256": "280a6c44a87aa614488bd3f2d6a2e92f156fbe188cd0b453f2100285a4895b25"
+    },
+    "test": {
+      "count": 3647,
+      "manifest_sha256": "d2963d89f692f3c26907f0cd4495119f16882ff33f440ebe31be84c39236ab56",
+      "original_manifest_sha256": "d2963d89f692f3c26907f0cd4495119f16882ff33f440ebe31be84c39236ab56"
+    },
+    "train": {
+      "count": 16994,
+      "manifest_sha256": "7d0aafb8dc29098339e68343e439907fc215630c871bf8d838b72f949f808de5",
+      "original_manifest_sha256": "b6347aa39b9b502e1b948ccb716c34a57f76ff0d37ca158f9d26fa616225bb80"
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "pillow": "13.0.0",
+    "numpy": "2.5.4",
+    "cuda": "13.0",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "compute_capability": [
+      12,
+      0
+    ]
+  },
+  "seed": 42,
+  "epochs": 10,
+  "batch_size": 80,
+  "precision": "BF16 AMP train, CUDA default validation, IEEE FP32 test",
+  "optimizer": "AdamW",
+  "initialization": "IMAGENET1K_V2",
+  "backbone_lr": 9e-05,
+  "head_lr": 0.0007,
+  "weight_decay": 0.0001,
+  "scheduler": "CosineAnnealingLR",
+  "criterion": "weighted cross entropy, min(2.5, (mean_count / count)^0.35)",
+  "selection": "max validation macro_f1, then validation accuracy",
+  "best_epoch": 10,
+  "validation": {
+    "loss": 0.4162434935569763,
+    "accuracy": 0.8947079791609542,
+    "top3": 0.9695640252262133,
+    "macro_f1": 0.8456817464425297
+  },
+  "test": {
+    "loss": 0.40452778339385986,
+    "accuracy": 0.891965999451604,
+    "top3": 0.965176857691253,
+    "macro_f1": 0.8435598373333955
+  },
+  "peak_cuda_allocated_mib": 1898.66259765625,
+  "release_recipe": "v2",
+  "dataset": "calorie-diary-food-images, 123 classes, 24306 original images",
+  "base_commit": "7feeebb",
+  "validation_candidates": {
+    "v1": {
+      "epoch": 10,
+      "loss": 0.4703463613986969,
+      "accuracy": 0.8845626542363586,
+      "top3": 0.964354263778448,
+      "macro_f1": 0.8340479830943774
+    },
+    "v2": {
+      "epoch": 10,
+      "loss": 0.4162434935569763,
+      "accuracy": 0.8947079791609542,
+      "top3": 0.9695640252262133,
+      "macro_f1": 0.8456817464425297
+    }
+  },
+  "test_cuda_default": {
+    "loss": 0.40459489822387695,
+    "accuracy": 0.891965999451604,
+    "top3": 0.965176857691253,
+    "macro_f1": 0.8432280219224041
+  },
+  "comparison_vs_cpu": {
+    "cuda_ieee": {
+      "rows": 3647,
+      "top1_changed": 0,
+      "ordered_top3_changed": 0,
+      "max_probability_difference": 6.973743438720703e-06
+    },
+    "onnx_scores": {
+      "rows": 3647,
+      "top1_changed": 0,
+      "ordered_top3_changed": 0,
+      "max_probability_difference": 7.987022399902344e-06
+    },
+    "cuda_default": {
+      "rows": 3647,
+      "top1_changed": 3,
+      "ordered_top3_changed": 25,
+      "max_probability_difference": 0.007961928844451904
+    }
+  }
+}

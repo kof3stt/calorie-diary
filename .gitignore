@@ -40,11 +40,14 @@ runs/
 *.pth
 *.ckpt
 *.onnx
+/examples/onnx/mobilenet_v3_large.sha256
 
 # Production model weights
 !/artifacts/cnn.pt
 !/artifacts/resnet18.pt
 !/artifacts/mobilenet_v3_large.pt
+!/artifacts/mobilenet_v3_large.json
+!/artifacts/0002_model_classes.csv
 
 # Environment variables
 .env
