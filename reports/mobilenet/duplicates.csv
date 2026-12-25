@@ -1,0 +1,19 @@
+excluded,kept_in,kept
+guava/54.jpg,val,guava/58.jpg
+lychee/S53_0527_sangyuehong  (32).jpg,train,lychee/S53_0527_sangyuehong  (33).jpg
+mandarin/images-9.jpeg,train,mandarin/images-17.jpeg
+pitaya/Healthy_fruit_150.jpg,val,pitaya/Healthy_fruit_141.jpg
+pitaya/Healthy_fruit_65.jpg,val,pitaya/Healthy_fruit_153.jpg
+pitaya/Healthy_fruit_46.jpg,val,pitaya/Healthy_fruit_111.jpg
+pitaya/Healthy_fruit_147.jpg,train,pitaya/Healthy_fruit_146.jpg
+pitaya/Healthy_fruit_118.jpg,test,pitaya/Healthy_fruit_192.jpg
+pitaya/Healthy_fruit_8.jpg,train,pitaya/Healthy_fruit_67.jpg
+pitaya/Healthy_fruit_119.jpg,test,pitaya/Healthy_fruit_175.jpg
+pitaya/Healthy_fruit_114.jpg,train,pitaya/Healthy_fruit_11.jpg
+pitaya/Healthy_fruit_69.jpg,train,pitaya/Healthy_fruit_146.jpg
+pitaya/Healthy_fruit_117.jpg,train,pitaya/Healthy_fruit_68.jpg
+pitaya/Healthy_fruit_171.jpg,test,pitaya/Healthy_fruit_145.jpg
+pitaya/Healthy_fruit_172.jpg,train,pitaya/Healthy_fruit_182.jpg
+pitaya/Healthy_fruit_220.jpg,train,pitaya/Healthy_fruit_19.jpg
+plain_yogurt/methodology-1723743871-4046788153.jpg,train,plain_yogurt/methodology-1723743871.jpg
+plain_yogurt/plain-yogurt-272677854.jpg,train,plain_yogurt/plain-yogurt.jpg
