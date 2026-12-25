@@ -1,0 +1,65 @@
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: >-
+      postgresql+psycopg://diary:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/calorie_diary
+    APP_TIMEZONE: Europe/Moscow
+    MODEL_NAME: "${MODEL_NAME:-CNN}"
+    MODEL_DIR: /app/artifacts
+    MODEL_DEVICE: cpu
+    JWT_TTL_SECONDS: "${JWT_TTL_SECONDS:-900}"
+    JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET}"
+    BOT_API_KEY: "${BOT_API_KEY:?set BOT_API_KEY}"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: calorie_diary
+      POSTGRES_USER: diary
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "diary", "-d", "calorie_diary"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - type: bind
+        source: ./artifacts
+        target: /app/artifacts
+        read_only: true
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          from urllib.request import urlopen;
+          urlopen("http://127.0.0.1:8000/health", timeout=5).close()
+      interval: 15s
+      timeout: 7s
+      start_period: 60s
+      retries: 4
+
+volumes:
+  pgdata:
