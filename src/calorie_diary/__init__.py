@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from calorie-diary!")
+"""Calorie Diary API for food image classification and prediction history."""

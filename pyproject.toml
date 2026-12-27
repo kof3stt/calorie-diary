@@ -1,7 +1,7 @@
 [project]
 name = "calorie-diary"
 version = "0.1.0"
-description = "Add your description here"
+description = "Food image classification and calorie tracking service"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -11,10 +11,15 @@ dependencies = [
 
 [dependency-groups]
 inference = [
+    "alembic>=1.16,<2",
     "fastapi>=0.115,<1",
-    "pydantic>=2,<3",
-    "pydantic-settings>=2,<3",
+    "psycopg[binary]>=3.2.2,<4",
+    "pydantic>=2.11,<3",
+    "pydantic-settings>=2.14,<3",
+    "pyjwt>=2.10.1,<3",
     "python-multipart>=0.0.20",
+    "sqlalchemy>=2.0.31,<2.1",
+    "tzdata>=2026.6",
     "uvicorn>=0.34,<1",
 ]
 train = [
@@ -47,11 +52,8 @@ cpu = ["torch==2.14.1", "torchvision==0.29.1"]
 cu126 = ["torch==2.14.1", "torchvision==0.29.1"]
 cu130 = ["torch==2.14.1", "torchvision==0.29.1"]
 
-[project.scripts]
-calorie-diary = "calorie_diary:main"
-
 [build-system]
-requires = ["uv_build>=0.9.7,<0.10.0"]
+requires = ["uv_build>=0.13.15,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
@@ -66,7 +68,11 @@ select = [
     "F",
     "I",
     "UP",
+    "D",
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "*.ipynb" = ["E501"]

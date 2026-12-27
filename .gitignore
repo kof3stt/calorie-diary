@@ -31,7 +31,7 @@ dataset/
 .ipynb_checkpoints/
 
 # ML artifacts
-artifacts/
+/artifacts/*
 checkpoints/
 runs/
 
@@ -41,7 +41,18 @@ runs/
 *.ckpt
 *.onnx
 
+# Production model weights
+!/artifacts/cnn.pt
+!/artifacts/resnet18.pt
+!/artifacts/mobilenet_v3_large.pt
+
 # Environment variables
 .env
 .env.*
 !.env.example
+!.env.compose.example
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
