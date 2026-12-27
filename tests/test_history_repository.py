@@ -83,16 +83,20 @@ def test_filter_before_pagination_and_stable_order(
     repository: PredictionRepository,
 ) -> None:
     """Verify consecutive pages without skips, duplicates, or another user's rows."""
-    kwargs = dict(
-        user_id=1,
-        start_utc=DAY - timedelta(hours=12),
-        end_utc=DAY + timedelta(hours=12),
-        product_code="apple",
-        limit=2,
-    )
-    first, total1 = repository.list_page(**kwargs, offset=0)
-    second, total2 = repository.list_page(**kwargs, offset=2)
-    third, total3 = repository.list_page(**kwargs, offset=4)
+
+    def page(offset: int) -> tuple[list[Prediction], int]:
+        return repository.list_page(
+            user_id=1,
+            start_utc=DAY - timedelta(hours=12),
+            end_utc=DAY + timedelta(hours=12),
+            product_code="apple",
+            limit=2,
+            offset=offset,
+        )
+
+    first, total1 = page(0)
+    second, total2 = page(2)
+    third, total3 = page(4)
     assert total1 == total2 == total3 == 5
     ids = [item.id for item in first + second + third]
     assert ids == [9, 6, 5, 3, 1]

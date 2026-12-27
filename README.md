@@ -251,10 +251,12 @@ docker compose --env-file .env.compose down
 ```shell
 uv sync --locked
 uv run pytest -q
-uv run ruff check src migrations tests scripts
-uv run ruff format --check src migrations tests scripts
-uv run mypy src migrations
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
 ```
+
+Ruff проверяет весь репозиторий, включая Jupyter-ноутбуки; форматирование применяется к файлам Python, а не к ноутбукам. Mypy проверяет все Python-модули, включая тесты и скрипты, в строгом режиме.
 
 Набор из 84 тестов проверяет описание сервиса, основной сценарий распознавания, валидацию (422), проверку JWT (401 для отсутствующего, неверного и просроченного токена), загрузку весов и обработку изображений, статистику, готовность, фильтрацию и пагинацию. Тесты используют отдельную конфигурацию, синтетические данные и изолированные сессии; работающая PostgreSQL для этого набора не нужна, пользовательская база не используется. Ожидаемый результат — `84 passed`.
 
