@@ -4,9 +4,10 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 
-from calorie_diary.core.config import settings
+from calorie_diary.core.config import DatabaseSettings
 from calorie_diary.db import models as models
 from calorie_diary.db.base import Base
 
@@ -16,12 +17,13 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+database_url: URL = DatabaseSettings().url
 
 
 def run_migrations_offline() -> None:
     """Generate migration SQL without opening a database connection."""
     context.configure(
-        url=settings.database_url.get_secret_value(),
+        url=database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -33,7 +35,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations using a temporary PostgreSQL engine."""
-    engine = create_engine(settings.database_url.get_secret_value(), poolclass=NullPool)
+    engine = create_engine(database_url, poolclass=NullPool)
 
     try:
         with engine.connect() as connection:

@@ -11,7 +11,7 @@ from torchvision.models import (  # type: ignore[import-untyped]
 )
 from torchvision.transforms import functional as TF  # type: ignore[import-untyped]
 
-from calorie_diary.core.config import ModelName
+from calorie_diary.core.constants import ModelName
 from calorie_diary.ml.errors import (
     ImageInputError,
     ImageLimitError,
@@ -95,7 +95,6 @@ def preprocess_image(data: bytes, name: ModelName) -> torch.Tensor:
     else:
         raise ModelLoadError(f"Unsupported model: {name}")
 
-    # A one-pixel-wide strip could otherwise expand to billions of pixels.
     edge = preset.resize_size[0]
     if edge * edge * max(image.size) > MAX_PIXELS * min(image.size):
         image = ImageOps.fit(image, (edge, edge), method=Image.Resampling.BILINEAR)

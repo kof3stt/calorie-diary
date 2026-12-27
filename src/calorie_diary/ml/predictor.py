@@ -6,7 +6,8 @@ from time import perf_counter_ns
 
 import torch
 
-from calorie_diary.core.config import ModelDevice, Settings
+from calorie_diary.core.config import ModelSettings
+from calorie_diary.core.constants import ModelDevice
 from calorie_diary.ml.architectures import load_model
 from calorie_diary.ml.classes import CLASS_NAMES
 from calorie_diary.ml.errors import InferenceError, ModelLoadError
@@ -78,12 +79,12 @@ def select_top_classes(
 class Predictor:
     """Load and warm up the selected model once, then serialize its forward passes."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: ModelSettings) -> None:
         """Prepare the network and reject a failed warm-up at startup."""
-        self.name = settings.model_name
+        self.name = settings.name
         self.lock = Lock()
         try:
-            self.device = resolve_device(settings.model_device)
+            self.device = resolve_device(settings.device)
             self.model = load_model(settings, self.device)
             self.warmup()
         except ModelLoadError:

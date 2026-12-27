@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
-from calorie_diary.core.config import Settings
+from calorie_diary.core.config import ModelSettings
 from calorie_diary.ml.classes import CLASS_NAMES
 from calorie_diary.ml.errors import ModelLoadError
 from calorie_diary.ml.predictor import Predictor
@@ -25,7 +25,7 @@ class ModelState:
         return self.predictor is not None
 
 
-def build_model_state(*, settings: Settings, class_names: set[str]) -> ModelState:
+def build_model_state(*, settings: ModelSettings, class_names: set[str]) -> ModelState:
     """Validate the database vocabulary before loading the selected weights.
 
     Args:
@@ -43,7 +43,7 @@ def build_model_state(*, settings: Settings, class_names: set[str]) -> ModelStat
         raise ModelLoadError("Expected exactly 123 unique model labels")
     if labels != class_names:
         raise ModelLoadError("Model and database class names differ")
-    return ModelState(settings.model_name.value, len(CLASS_NAMES), Predictor(settings))
+    return ModelState(settings.name.value, len(CLASS_NAMES), Predictor(settings))
 
 
 class PredictionStore(Protocol):

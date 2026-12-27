@@ -5,7 +5,8 @@ from typing import Final
 
 import jwt
 
-from calorie_diary.core.config import JWT_ALGORITHM, settings
+from calorie_diary.core.config import JwtSettings
+from calorie_diary.core.constants import JWT_ALGORITHM
 
 MAX_USER_ID: Final[int] = 2**63 - 1
 
@@ -14,11 +15,12 @@ class InvalidAccessTokenError(ValueError):
     """Indicate that an access token cannot be accepted."""
 
 
-def create_access_token(*, user_id: int) -> str:
+def create_access_token(*, user_id: int, settings: JwtSettings) -> str:
     """Issue a signed access token for a registered user.
 
     Args:
         user_id: Internal primary key from the users table.
+        settings: Signing key and access token lifetime.
 
     Returns:
         Encoded JWT without the Bearer prefix.
@@ -33,21 +35,22 @@ def create_access_token(*, user_id: int) -> str:
     payload = {
         "sub": str(user_id),
         "iat": issued_at,
-        "exp": issued_at + settings.jwt_ttl_seconds,
+        "exp": issued_at + settings.ttl_seconds,
     }
 
     return jwt.encode(
         payload,
-        settings.jwt_secret.get_secret_value(),
+        settings.secret.get_secret_value(),
         algorithm=JWT_ALGORITHM,
     )
 
 
-def decode_access_token(token: str) -> int:
+def decode_access_token(token: str, *, settings: JwtSettings) -> int:
     """Verify an access token and return the internal user ID.
 
     Args:
         token: Encoded JWT without the Bearer prefix.
+        settings: JWT settings containing the verification key.
 
     Returns:
         Internal primary key from the users table.
@@ -58,7 +61,7 @@ def decode_access_token(token: str) -> int:
     try:
         payload = jwt.decode(
             token,
-            settings.jwt_secret.get_secret_value(),
+            settings.secret.get_secret_value(),
             algorithms=[JWT_ALGORITHM],
             options={"require": ["sub", "iat", "exp"]},
         )

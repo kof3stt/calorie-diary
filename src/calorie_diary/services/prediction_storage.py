@@ -6,7 +6,7 @@ from math import isfinite
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from calorie_diary.core.config import ModelName
+from calorie_diary.core.constants import ModelName
 from calorie_diary.db.repositories.model_classes import ModelClassRepository
 from calorie_diary.db.repositories.predictions import PredictionRepository
 from calorie_diary.schemas.predictions import (

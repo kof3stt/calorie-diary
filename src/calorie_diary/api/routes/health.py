@@ -15,6 +15,10 @@ router = APIRouter(tags=["System"])
 @router.get(
     "/health",
     summary="Готовность модели и базы данных",
+    description=(
+        "Проверяет готовность модели и доступность базы данных. "
+        "Возвращает HTTP 200, если оба компонента готовы, иначе — HTTP 503."
+    ),
     responses={503: {"model": HealthResponse, "description": "Сервис не готов"}},
 )
 def get_health(

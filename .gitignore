@@ -50,6 +50,7 @@ runs/
 .env
 .env.*
 !.env.example
+!.env.compose.example
 
 # Operating system
 .DS_Store

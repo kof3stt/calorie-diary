@@ -6,8 +6,13 @@ Attributes:
 
 from fastapi import APIRouter
 
-from calorie_diary.api.routes import system
+from calorie_diary.api.routes import auth, health, history, predictions, stats, system
 
 api_router: APIRouter = APIRouter()
 
 api_router.include_router(system.router)
+api_router.include_router(health.router)
+api_router.include_router(auth.router)
+api_router.include_router(predictions.router)
+api_router.include_router(history.router)
+api_router.include_router(stats.router)

@@ -1,13 +1,12 @@
 """Expose endpoints for reading and clearing prediction history."""
 
 from typing import Annotated
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from calorie_diary.api.dependencies import get_current_user_id, get_session
-from calorie_diary.core.config import settings
+from calorie_diary.core.config import get_settings
 from calorie_diary.schemas.history import (
     HistoryDeleteResponse,
     PredictionHistoryParams,
@@ -49,7 +48,7 @@ def get_history(
     Raises:
         HTTPException: If the requested day's boundaries cannot be computed.
     """
-    service = HistoryService(session, ZoneInfo(settings.app_timezone))
+    service = HistoryService(session, get_settings().app.timezone)
     try:
         return service.get_history(user_id=user_id, params=params)
     except OverflowError as error:
@@ -105,5 +104,5 @@ def delete_history(
     Returns:
         The number of deleted predictions.
     """
-    service = HistoryService(session, ZoneInfo(settings.app_timezone))
+    service = HistoryService(session, get_settings().app.timezone)
     return service.delete_history(user_id=user_id)

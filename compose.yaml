@@ -1,33 +1,28 @@
-x-app: &app
-  build: .
-  environment:
-    DATABASE_URL: >-
-      postgresql+psycopg://diary:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/calorie_diary
-    APP_TIMEZONE: Europe/Moscow
-    MODEL_NAME: "${MODEL_NAME:-CNN}"
-    MODEL_DIR: /app/artifacts
-    MODEL_DEVICE: cpu
-    JWT_TTL_SECONDS: "${JWT_TTL_SECONDS:-900}"
-    JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET}"
-    BOT_API_KEY: "${BOT_API_KEY:?set BOT_API_KEY}"
+x-db-env: &db-env
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: &db-name calorie_diary
+  DB_USER: &db-user diary
+  DB_PASSWORD: &db-password "${DB_PASSWORD:?set DB_PASSWORD}"
 
 services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_DB: calorie_diary
-      POSTGRES_USER: diary
-      POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}"
+      POSTGRES_DB: *db-name
+      POSTGRES_USER: *db-user
+      POSTGRES_PASSWORD: *db-password
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "diary", "-d", "calorie_diary"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", *db-user, "-d", *db-name]
       interval: 3s
       timeout: 3s
       retries: 20
 
   migrate:
-    <<: *app
+    build: .
+    environment: *db-env
     command: ["alembic", "upgrade", "head"]
     restart: "no"
     depends_on:
@@ -35,7 +30,16 @@ services:
         condition: service_healthy
 
   api:
-    <<: *app
+    build: .
+    environment:
+      <<: *db-env
+      APP_TIMEZONE: Europe/Moscow
+      MODEL_NAME: "${MODEL_NAME:-CNN}"
+      MODEL_DIR: /app/artifacts
+      MODEL_DEVICE: cpu
+      JWT_TTL_SECONDS: "${JWT_TTL_SECONDS:-900}"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      BOT_API_KEY: "${BOT_API_KEY:-}"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

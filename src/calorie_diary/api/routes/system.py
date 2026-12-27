@@ -20,7 +20,7 @@ def get_info(
 ) -> InfoResponse:
     """Report the configured model even when it failed to load."""
     return InfoResponse(
-        description="Распознавание продукта по фото и расчёт КБЖУ по массе порции",
+        description="Распознавание продуктов по фото и история предсказаний",
         model_name=state.model_name,
         num_classes=state.num_classes,
         model_version=None,

@@ -7,7 +7,8 @@ from torchvision.models import (  # type: ignore[import-untyped]
     resnet18,
 )
 
-from calorie_diary.core.config import ModelName, Settings
+from calorie_diary.core.config import ModelSettings
+from calorie_diary.core.constants import ModelName
 from calorie_diary.ml.classes import CLASS_NAMES
 from calorie_diary.ml.errors import ModelLoadError
 
@@ -62,7 +63,7 @@ def build_model(name: ModelName) -> nn.Module:
     return network
 
 
-def load_model(settings: Settings, device: torch.device) -> nn.Module:
+def load_model(settings: ModelSettings, device: torch.device) -> nn.Module:
     """Load the selected state dictionary on CPU before moving it to the device.
 
     Args:
@@ -75,9 +76,9 @@ def load_model(settings: Settings, device: torch.device) -> nn.Module:
     Raises:
         ModelLoadError: The checkpoint or device could not be used.
     """
-    net = build_model(settings.model_name)
+    net = build_model(settings.name)
     try:
-        state = torch.load(settings.model_path, map_location="cpu", weights_only=True)
+        state = torch.load(settings.weights_path, map_location="cpu", weights_only=True)
         net.load_state_dict(state, strict=True)
         return net.to(device).eval()
     except Exception as exc:
