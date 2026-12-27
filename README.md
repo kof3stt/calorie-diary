@@ -98,7 +98,6 @@ docker compose --env-file .env.compose logs migrate api
 |---|---|---|
 | `CNN` | `artifacts/cnn.pt` | В репозитории, используется по умолчанию |
 | `MobileNet-v3-Large` | `artifacts/mobilenet_v3_large.pt` | В репозитории |
-| `ResNet-18` | `artifacts/resnet18.pt` | Совместимые веса нужно добавить самостоятельно |
 
 Модель работает без обучающего датасета. Чтобы сменить модель, измените `MODEL_NAME` в `.env.compose` и повторите команду запуска.
 
