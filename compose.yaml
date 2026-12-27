@@ -38,10 +38,10 @@ services:
       MODEL_DIR: /app/artifacts
       MODEL_DEVICE: cpu
       JWT_TTL_SECONDS: "${JWT_TTL_SECONDS:-900}"
-      JWT_SECRET: "${JWT_SECRET:-}"
-      BOT_API_KEY: "${BOT_API_KEY:-}"
+      JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET}"
+      BOT_API_KEY: "${BOT_API_KEY:?set BOT_API_KEY}"
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - type: bind
         source: ./artifacts

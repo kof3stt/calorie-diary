@@ -15,6 +15,167 @@
 5. 💾 сохраняет результат в дневник;
 6. 📊 позволяет анализировать историю питания.
 
+## 🚀 Чекпойнт 4: запуск ML-сервиса
+
+На этом этапе реализованы распознавание одного продукта по фотографии, выдача JWT, сохранение результатов в PostgreSQL, просмотр и удаление истории, статистика запросов и проверка готовности. Расчёт КБЖУ и взаимодействие с Telegram будут развиваться в следующих чекпойнтах.
+
+### 1. Запуск через Docker Compose
+
+Требования: Docker Engine / Docker Desktop с Compose v2, Git и Python 3 для создания локальных секретов. Клонируйте репозиторий и перейдите в его корень. Для запуска CNN и MobileNet отдельное скачивание датасета не требуется: обученные веса `artifacts/cnn.pt` и `artifacts/mobilenet_v3_large.pt` входят в репозиторий. Для ResNet-18 необходимо отдельно получить собственные обученные веса и сохранить их как `artifacts/resnet18.pt`; этот файл в текущем репозитории отсутствует.
+
+Создайте `.env.compose` на основе `.env.compose.example`: укажите пароль PostgreSQL и два разных секретных ключа длиной не менее 32 печатных ASCII-символов. Они не должны попадать в Git. Следующая команда создаёт безопасные случайные значения и **не перезаписывает существующий файл**:
+
+```bash
+umask 077
+python3 - <<'PY'
+import secrets
+from pathlib import Path
+
+with Path('.env.compose').open('x') as f:
+    f.write(f'DB_PASSWORD={secrets.token_hex(24)}\n'
+            f'JWT_SECRET={secrets.token_hex(32)}\n'
+            f'BOT_API_KEY={secrets.token_hex(32)}\n'
+            'JWT_TTL_SECONDS=900\nMODEL_NAME=CNN\nAPI_PORT=8000\n')
+PY
+```
+
+Если файл уже существует, используйте имеющуюся конфигурацию или отредактируйте её локально. Для MobileNet измените `MODEL_NAME=MobileNet-v3-Large`. `API_PORT` задаёт порт на хосте (по умолчанию 8000). Порт PostgreSQL наружу не публикуется.
+
+```bash
+docker compose --env-file .env.compose up -d --build
+docker compose --env-file .env.compose ps
+docker compose --env-file .env.compose logs -f api
+```
+
+Compose запускает PostgreSQL, после его проверки готовности выполняет `alembic upgrade head` в сервисе `migrate`, затем запускает FastAPI. Миграции создают семь таблиц и загружают начальный справочник из `migrations/data/0002_model_classes.csv` (123 класса). Данные сохраняются в именованном томе `pgdata`, веса монтируются только для чтения.
+
+- Swagger UI: <http://127.0.0.1:8000/docs>
+- OpenAPI: <http://127.0.0.1:8000/openapi.json>
+- Проверка готовности: <http://127.0.0.1:8000/health>
+
+Проверка готовности (ожидается HTTP 200 после загрузки модели и доступности БД):
+
+```bash
+curl -i http://127.0.0.1:8000/health
+```
+
+```json
+{"status":"ready","inference_ready":true,"database_ready":true}
+```
+
+Пример обязательного системного маршрута:
+
+```bash
+curl -sS http://127.0.0.1:8000/info
+```
+
+Ожидаемый ответ при выборе CNN:
+
+```json
+{"description":"Распознавание продуктов по фото и история предсказаний","model_name":"CNN","num_classes":123,"model_version":null,"inference_ready":true}
+```
+
+При необходимости повторно применить миграции/проверить текущую версию:
+
+```bash
+docker compose --env-file .env.compose up -d db
+docker compose --env-file .env.compose run --rm migrate alembic upgrade head
+docker compose --env-file .env.compose run --rm migrate alembic current
+```
+
+Начальные классы загружаются миграцией `0002` автоматически; ручной импорт не нужен. Для остановки без удаления данных:
+
+```bash
+docker compose --env-file .env.compose down
+```
+
+### 2. Авторизация и основной сценарий
+
+`POST /auth/token` принимает JSON-профиль пользователя Telegram и проверяет `X-Bot-API-Key`. При верном ключе создаёт или обновляет пользователя, затем возвращает JWT с внутренним идентификатором (`sub`) и сроком действия (`exp`). Ключ бота и секрет подписи различаются, хранятся вне Git. JWT передают в заголовке `Authorization: Bearer <token>`; отсутствующий, неверный или просроченный токен возвращает 401.
+
+Для локальной проверки используйте отдельный тестовый Telegram ID (и НЕ настоящий токен Telegram):
+
+```bash
+BOT_API_KEY=$(sed -n 's/^BOT_API_KEY=//p' .env.compose)
+TOKEN=$(curl --fail --silent --show-error \
+  -X POST http://127.0.0.1:8000/auth/token \
+  -H "X-Bot-API-Key: $BOT_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"telegram_id":100001,"first_name":"Local Test"}' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+```
+
+Основной запрос — загрузка PNG, JPEG или WebP (`multipart/form-data`, поле `file`, максимум 10 МиБ). Замените путь на существующее изображение:
+
+```bash
+curl --fail --silent --show-error \
+  -X POST http://127.0.0.1:8000/forward \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'file=@/path/to/food.jpg'
+```
+
+Ожидается HTTP 200 и JSON вида `{"prediction_id":1,"model_name":"CNN","model_version":null,"candidates":[...]}`. `candidates` содержит ровно три объекта со следующими полями: `class_id`, `name`, `name_ru`, `rank`, `score`. Идентификаторы, названия и оценки зависят от изображения и базы. Запрос без действительного токена возвращает 401, отсутствующее обязательное поле — 422, повреждённое изображение — 400, слишком большой файл — 413, неподдерживаемый формат — 415, неготовая модель или БД — 503.
+
+Остальные операции (с тем же JWT):
+
+```bash
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  'http://127.0.0.1:8000/history?limit=2&offset=0'
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  'http://127.0.0.1:8000/history?limit=2&offset=2&product_code=apple'
+curl -sS -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/stats
+# Удаляет всю историю только данного тестового пользователя:
+curl -sS -X DELETE -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/history
+```
+
+`GET /history` принимает `limit` (1–100), `offset` (>= 0), `day` (`YYYY-MM-DD`, часовой пояс приложения), `product_code` (метка кандидата на первом месте). SQL применяет фильтры до `LIMIT/OFFSET`, сортировка по `created_at DESC, id DESC`. Ответ содержит `items`, `total`, `limit`, `offset`; если совпадений нет, `items=[]`. Удаление ограничено пользователем из JWT и выполняется транзакционно. `GET /stats` возвращает счётчики запросов и ошибок `/forward`, p50 и p95 времени ответа за последние 500 завершённых запросов; статистика относится к одному процессу и сбрасывается при перезапуске.
+
+### 3. Архитектура и зависимости
+
+- `api/routes/`: обработчики HTTP; `api/dependencies.py`: `Depends` для проверки JWT, получения SQLAlchemy Session и сервиса предсказаний.
+- `schemas/`: модели запросов и ответов Pydantic v2; документация генерируется в OpenAPI.
+- `services/`: бизнес-логика и транзакции; `ml/`: обработка изображений и инференс.
+- `db/models.py` и `db/repositories/`: SQLAlchemy ORM, чтение и запись PostgreSQL.
+- `core/config.py`: параметры из окружения, `core/security.py`: JWT; `app.py`: жизненный цикл и регистрация маршрутов.
+
+Например, `POST /forward` получает изображение и `Depends(get_current_user_id)` проверяет подпись JWT и извлекает ID пользователя. `Depends(get_prediction_service)` использует общую прогретую модель и `Depends(get_session)` для создания сессии. `PredictionService.predict_and_save` вызывает инференс и передаёт три кандидата в `PredictionStorageService`; сервис выполняет запись через репозиторий SQLAlchemy в транзакции. Ответ `PredictionResponse` валидируется Pydantic. Middleware отдельно измеряет полное время HTTP-запроса. Секреты, виртуальное окружение и веса исключены из контекста сборки `.dockerignore`; контейнер API работает под непривилегированным UID 10001.
+
+### 4. Тестирование
+
+Требуется Python 3.13 и `uv`. Установка и запуск из корня проекта:
+
+```bash
+uv sync --locked
+uv run pytest -q
+uv run ruff check src migrations tests scripts
+uv run ruff format --check src migrations tests scripts
+uv run mypy src migrations
+```
+
+Unit-тесты используют отдельную тестовую конфигурацию, фиктивные данные и изолированные сессии, не требуют работающей PostgreSQL и не обращаются к пользовательской БД. Они проверяют `/info`, успешное распознавание с подменённым хранилищем, 422, 401, выдачу и проверку JWT, обработку изображений, статистику и health. Модели CNN и MobileNet доступны для реального локального инференса; обучение и скачивание датасета для тестов не требуются.
+
+**Полная проверка критериев BASE** с настоящей PostgreSQL и контейнерной сборкой:
+
+```bash
+python3 scripts/smoke_compose.py
+# Необязательно: проверка второго обученного чекпойнта.
+python3 scripts/smoke_compose.py --model MobileNet-v3-Large
+```
+
+Скрипт создаёт уникальный тестовый Compose-проект с отдельным случайным портом, временными ключами и пустым томом, выполняет миграции, проверяет непривилегированный UID, OpenAPI, выдачу и просрочку JWT, реальные предсказания, три страницы фильтров, 422, статистику, запрет удаления без токена, изоляцию пользователей и сохранение данных после перезапуска API и PostgreSQL. После завершения он удаляет только собственные тестовые контейнеры, сети и тестовый том. Успешный запуск завершается сообщением `ALL BASE ACCEPTANCE CHECKS PASSED`. Не запускайте проверку против чужой БД; скрипт не использует существующий `.env.compose`.
+
+### 5. Запуск API вне контейнера (необязательно)
+
+Создайте отдельную локальную PostgreSQL БД и пользователя, скопируйте `.env.example` в `.env` и заполните свои локальные переменные, включая разные случайные секреты. Затем:
+
+```bash
+uv sync --locked
+uv run alembic upgrade head
+uv run uvicorn calorie_diary.app:app --host 127.0.0.1 --port 8000
+```
+
+---
+
 ## 👥 Команда
 
 - Кликушин Владислав Игоревич

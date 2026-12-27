@@ -1,4 +1,4 @@
-"""seed_model_classes
+"""Seed the classifier vocabulary.
 
 Revision ID: 0002
 Revises: 0001

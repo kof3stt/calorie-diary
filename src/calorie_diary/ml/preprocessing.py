@@ -53,7 +53,7 @@ def decode_image(data: bytes, name: ModelName) -> Image.Image:
                 or getattr(src, "n_frames", 1) != 1
             ):
                 raise UnsupportedImageError("Unsupported image")
-            im = ImageOps.exif_transpose(src).convert("RGBA")
+            im = ImageOps.exif_transpose(src, in_place=False).convert("RGBA")
             level = 128 if name == ModelName.CNN else 255
             bg = Image.new("RGBA", im.size, (level, level, level, 255))
             return Image.alpha_composite(bg, im).convert("RGB")

@@ -1,4 +1,4 @@
-"""initial_schema
+"""Create the initial PostgreSQL schema.
 
 Revision ID: 0001
 Revises:
